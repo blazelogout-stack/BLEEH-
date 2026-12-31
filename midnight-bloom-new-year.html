@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Happy New Year, Dumpling ✨</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#080817;color:#fff;font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%}#fx{z-index:1}#flower{z-index:2;opacity:0;transition:opacity 2s;pointer-events:none}
+.shade{position:fixed;inset:0;z-index:3;background:radial-gradient(ellipse,transparent 15%,#08081766 75%,#080817bb)}
+main{position:fixed;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;transition:opacity 1.2s}
+small{font:11px system-ui;letter-spacing:5px;color:#ffd1e4;text-transform:uppercase;margin-bottom:18px}
+h1{font-size:clamp(38px,8vw,76px);font-weight:normal;line-height:1.05;margin:0;text-shadow:0 0 28px #ff75b8aa}
+p{font:15px/1.7 system-ui;color:#f0dce8;margin:20px 0 28px}
+button{border:1px solid #ffd0e4;background:#ffffff18;color:white;padding:14px 24px;border-radius:30px;font-size:14px;cursor:pointer;backdrop-filter:blur(10px)}
+#note{position:fixed;z-index:5;bottom:9%;width:100%;text-align:center;opacity:0;transition:opacity 2s;text-shadow:0 0 20px #ff8fbd;padding:0 15px}
+#note strong{display:block;font-size:clamp(24px,5vw,42px);font-weight:normal}#note span{font:13px system-ui;color:#f3dce8}
+</style></head><body>
+<canvas id="fx"></canvas><canvas id="flower"></canvas><div class="shade"></div>
+<main id="intro"><small>A LITTLE MIDNIGHT SURPRISE</small><h1>Happy New Year,<br>Dumpling ✨</h1><p>A brand-new year, a sky full of wishes,<br>and a little something made just for you.</p><button id="open">Open your little surprise 🌷</button></main>
+<div id="note">
+  <strong>My bauni Dumpling, my sweetest heart… 💗</strong>
+  <span>
+    Starting this year with you feels like the loveliest little blessing.
+    I hope this year brings you endless smiles, peaceful days, beautiful surprises,
+    and countless reasons to be happy. Keep being your adorable, silly self;
+    never forget how precious you are to me.
+    I love you, my darling. Here's to more memories, more laughter,
+    and another year of cheering each other on. ✨
+    <br><br>
+    And 😹 I hope you get to eat endless momos this year —
+    because clearly, a year this special needs an unlimited momo supply! 🥟💗
+  </span>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const c=document.querySelector('#fx'),x=c.getContext('2d');let w,h,parts=[],rockets=[],last=0;
+function size(){w=innerWidth;h=innerHeight;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}size();onresize=size;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function launch(){rockets.push({x:rnd(w*.1,w*.9),y:h,tx:rnd(w*.1,w*.9),ty:rnd(h*.12,h*.62),hue:rnd(0,360)})}
+function burst(a,b,hue){for(let i=0;i<85;i++){let q=i*Math.PI*2/85,s=rnd(1,5);parts.push({x:a,y:b,vx:Math.cos(q)*s,vy:Math.sin(q)*s,life:rnd(55,95),hue,size:rnd(1,2.5)})}}
+function draw(t){requestAnimationFrame(draw);x.fillStyle='rgba(8,8,23,.2)';x.fillRect(0,0,w,h);if(t-last>280){launch();last=t}
+rockets.forEach((r,i)=>{let dx=r.tx-r.x,dy=r.ty-r.y,d=Math.hypot(dx,dy)||1;r.x+=dx/d*6;r.y+=dy/d*6;x.fillStyle=`hsl(${r.hue},100%,80%)`;x.fillRect(r.x,r.y,2,5);if(d<9){burst(r.x,r.y,r.hue);rockets.splice(i,1)}});
+parts.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.025;p.life--;x.fillStyle=`hsla(${p.hue},95%,72%,${Math.max(0,p.life/95)})`;x.beginPath();x.arc(p.x,p.y,p.size,0,7);x.fill();if(p.life<=0)parts.splice(i,1)})}requestAnimationFrame(draw);for(let i=0;i<7;i++)setTimeout(launch,i*220);
+const fc=document.querySelector('#flower'),renderer=new THREE.WebGLRenderer({canvas:fc,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,1.5,8);
+scene.add(new THREE.AmbientLight(0xffffff,1.5));let light=new THREE.PointLight(0xffc5e0,60,20);light.position.set(3,5,4);scene.add(light);
+const flower=new THREE.Group();flower.position.y=-.3;scene.add(flower);
+const green=new THREE.MeshStandardMaterial({color:0x438b58});let stem=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,2.5,16),green);stem.position.y=-.8;flower.add(stem);
+for(let ring=0;ring<2;ring++)for(let i=0;i<10;i++){let a=i*Math.PI/5+ring*.17,r=ring?.68:.45;let p=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),new THREE.MeshStandardMaterial({color:ring?0xffa5c8:0xf47eae,roughness:.4,emissive:0x50122d,emissiveIntensity:.12}));p.scale.set(.3,.7,.15);p.position.set(Math.cos(a)*r,1+Math.sin(a)*r,ring?-.12:0);p.rotation.z=-a+Math.PI/2;flower.add(p)}
+let center=new THREE.Mesh(new THREE.SphereGeometry(.27,28,20),new THREE.MeshStandardMaterial({color:0xffd66e,emissive:0x8a4b08,emissiveIntensity:.2}));center.position.y=1;flower.add(center);
+function animate(){requestAnimationFrame(animate);flower.rotation.y+=.003;flower.rotation.z=Math.sin(Date.now()*.0005)*.02;renderer.render(scene,camera)}animate();
+document.querySelector('#open').onclick=()=>{document.querySelector('#intro').style.opacity=0;setTimeout(()=>document.querySelector('#intro').remove(),1300);fc.style.opacity=1;document.querySelector('#note').style.opacity=1;for(let i=0;i<9;i++)setTimeout(launch,i*160)};
+onresize=()=>{size();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
+</script></body></html>
