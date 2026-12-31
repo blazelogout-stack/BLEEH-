@@ -1,4 +1,4 @@
-<!doctype html>
+!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Happy New Year, Dumpling ✨</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#080817;color:#fff;font-family:Georgia,serif}
@@ -28,6 +28,36 @@ button{border:1px solid #ffd0e4;background:#ffffff18;color:white;padding:14px 24
     because clearly, a year this special needs an unlimited momo supply! 🥟💗
   </span>
 </div>
+<script>
+/* Keep the reveal button working even if the optional 3D library is slow or unavailable. */
+document.getElementById('open').addEventListener('click', () => {
+  const intro = document.getElementById('intro');
+  const flower = document.getElementById('flower');
+  const note = document.getElementById('note');
+  intro.style.opacity = '0';
+  window.setTimeout(() => { intro.style.display = 'none'; }, 1300);
+  flower.style.opacity = '1';
+  note.style.opacity = '1';
+  // A few extra fireworks on reveal.
+  const canvas = document.getElementById('fx');
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  for (let n=0; n<7; n++) {
+    window.setTimeout(() => {
+      const x = Math.random()*window.innerWidth;
+      const y = window.innerHeight*(0.15+Math.random()*0.45);
+      const hue = Math.random()*360;
+      for (let i=0; i<42; i++) {
+        const a = Math.PI*2*i/42, r = 18+Math.random()*45;
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${hue},95%,75%,.9)`;
+        ctx.arc(x+Math.cos(a)*r, y+Math.sin(a)*r, 1.5, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }, n*180);
+  }
+});
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const c=document.querySelector('#fx'),x=c.getContext('2d');let w,h,parts=[],rockets=[],last=0;
@@ -46,6 +76,6 @@ const green=new THREE.MeshStandardMaterial({color:0x438b58});let stem=new THREE.
 for(let ring=0;ring<2;ring++)for(let i=0;i<10;i++){let a=i*Math.PI/5+ring*.17,r=ring?.68:.45;let p=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),new THREE.MeshStandardMaterial({color:ring?0xffa5c8:0xf47eae,roughness:.4,emissive:0x50122d,emissiveIntensity:.12}));p.scale.set(.3,.7,.15);p.position.set(Math.cos(a)*r,1+Math.sin(a)*r,ring?-.12:0);p.rotation.z=-a+Math.PI/2;flower.add(p)}
 let center=new THREE.Mesh(new THREE.SphereGeometry(.27,28,20),new THREE.MeshStandardMaterial({color:0xffd66e,emissive:0x8a4b08,emissiveIntensity:.2}));center.position.y=1;flower.add(center);
 function animate(){requestAnimationFrame(animate);flower.rotation.y+=.003;flower.rotation.z=Math.sin(Date.now()*.0005)*.02;renderer.render(scene,camera)}animate();
-document.querySelector('#open').onclick=()=>{document.querySelector('#intro').style.opacity=0;setTimeout(()=>document.querySelector('#intro').remove(),1300);fc.style.opacity=1;document.querySelector('#note').style.opacity=1;for(let i=0;i<9;i++)setTimeout(launch,i*160)};
+
 onresize=()=>{size();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
 </script></body></html>
